@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Restaurant Menu Card — Amma's Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --muted: #6b6b6b;
+      --accent: #d35400; /* burnt orange */
+      --accent-2: #e67e22;
+      --radius: 12px;
+      --max-width: 1100px;
+      --glass-2: rgba(0,0,0,0.04);
+      --shadow: 0 6px 18px rgba(17,17,17,0.08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,var(--bg),#fff);
+      color:#111;
+      display:flex;
+      justify-content:center;
+      padding:32px 16px;
+    }
+
+    .wrap{width:100%;max-width:var(--max-width)}
+
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;box-shadow:var(--shadow)}
+    .title{font-size:20px;font-weight:700}
+    .subtitle{font-size:13px;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .search{padding:8px 12px;border-radius:10px;border:1px solid var(--glass-2);background:var(--card);min-width:220px}
+    .sort{padding:8px 12px;border-radius:10px;border:1px solid var(--glass-2);background:var(--card)}
+
+    .categories{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .cat-btn{padding:8px 12px;border-radius:999px;background:transparent;border:1px solid var(--glass-2);cursor:pointer}
+    .cat-btn.active{background:var(--accent);color:white;border-color:transparent}
+
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:14px}
+    .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+
+    .card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;gap:12px;padding:10px;align-items:flex-start}
+    .card img{width:140px;height:95px;object-fit:cover;border-radius:10px}
+    .meta{flex:1}
+    .meta h3{margin:0;font-size:16px}
+    .meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .meta .price{font-weight:700;margin-top:8px}
+    .actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+    .btn{padding:8px 12px;border-radius:10px;border:none;background:var(--accent);color:white;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+    /* cart */
+    .cart-panel{background:linear-gradient(180deg,rgba(255,255,255,0.95),var(--card));padding:14px;border-radius:12px;position:sticky;top:16px;align-self:start;box-shadow:var(--shadow)}
+    .cart-title{display:flex;align-items:center;justify-content:space-between}
+    .cart-list{margin-top:12px;display:flex;flex-direction:column;gap:10px;max-height:380px;overflow:auto;padding-right:6px}
+    .cart-item{display:flex;justify-content:space-between;gap:8px}
+    .cart-footer{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+
+    footer{text-align:center;margin-top:20px;font-size:14px;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:880px){
+      .layout{grid-template-columns:1fr}
+      .menu-grid{grid-template-columns:repeat(1,1fr)}
+      .logo{width:48px;height:48px}
+      .search{min-width:140px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AK</div>
+        <div>
+          <div class="title">AMMA'S KITCHEN</div>
+          <div class="subtitle">Tasty. Simple. Local.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="search" class="search" placeholder="Search dishes, e.g. 'biryani'" aria-label="Search menu items" />
+        <select id="sort" class="sort" aria-label="Sort by price">
+          <option value="default">Sort by</option>
+          <option value="asc">Price: Low → High</option>
+          <option value="desc">Price: High → Low</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="categories" id="categories"></div>
+
+    <div class="layout">
+      <main>
+        <section id="menu" class="menu-grid" aria-live="polite"></section>
+      </main>
+
+      <aside class="cart-panel" aria-label="Order cart">
+        <div class="cart-title">
+          <div style="font-weight:700">Your Order</div>
+          <div id="cart-count">0 items</div>
+        </div>
+        <div class="cart-list" id="cart-list">Empty</div>
+        <div class="cart-footer">
+          <div style="display:flex;justify-content:space-between;font-weight:700"><span>Total</span><span id="cart-total">₹0.00</span></div>
+          <div style="display:flex;gap:8px">
+            <button id="clear-cart" class="btn ghost">Clear</button>
+            <button id="checkout" class="btn">Checkout</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      📞 Contact us: <strong>+91 98765 43210</strong> | © 2025 Amma's Kitchen
+    </footer>
+  </div>
+
+  <script>
+    /* ---------- menu data ---------- */
+    const menuData = [
+      {id:1,name:'Hyderabadi Biryani',desc:'Fragrant basmati, slow-cooked with spices and tender meat.',price:240,category:'Main',img:'https://media.istockphoto.com/id/1333127675/photo/chicken-biryani-spicy-indian-malabar-biryani-hyderabadi-biryani-dum-biriyani-pulao-golden.jpg?s=612x612&w=0&k=20&c=cuof8o-8VkdKw2EuDV6XTOFjqQBobiff5ugsBwD4Erg='},
+      {id:2,name:'Paneer Tikka',desc:'Chargrilled cottage cheese with bell peppers.',price:160,category:'Starters',img:'https://media.istockphoto.com/id/1491417239/photo/paneer-tikka.jpg?s=612x612&w=0&k=20&c=OVQ6STtASJDYJcmaj_9K2yQm7sWgZxNqx2FQBs9kqjw='},
+      {id:3,name:'Masala Dosa',desc:'Crispy rice crepe with spiced potato filling and chutney.',price:120,category:'Breakfast',img:'https://media.istockphoto.com/id/525514195/photo/masala-dosa-from-south-india.jpg?s=612x612&w=0&k=20&c=yEXH1eWVwoUSr2ZSHfbqc4QnKUC3D8b789mMIOJbByM='},
+      {id:4,name:'Mutton Rogan Josh',desc:'Slow-braised lamb in a rich Kashmiri sauce.',price:320,category:'Main',img:'https://media.istockphoto.com/id/1426887055/photo/home-cooked-mutton-gravy-or-mutton-curry-with-roti-and-onion-salad.jpg?s=612x612&w=0&k=20&c=Ycis7KZmMbWXOJ44LFCoYT-mIArTogPhJqvrKd6VIqo='},
+      {id:5,name:'Gulab Jamun',desc:'Soft milk dumplings soaked in cardamom syrup.',price:80,category:'Dessert',img:'https://media.istockphoto.com/id/1188000786/photo/gulab-jamun-in-bowl-on-wooden-background-indian-dessert-or-sweet-dish.jpg?s=612x612&w=0&k=20&c=FICjdgqO7rk2Kt4zpsP1bvr_Wa3mDphyd-Y48-MHo8w='},
+      {id:6,name:'Caesar Salad',desc:'Romaine, parmesan, croutons and creamy dressing.',price:140,category:'Starters',img:'https://media.istockphoto.com/id/534139231/photo/healthy-grilled-chicken-caesar-salad.jpg?s=612x612&w=0&k=20&c=TR_sE5S5ChmjFywg3dh_J5V_ha-BcwgTU26BvsgbsjY='},
+      {id:7,name:'Chole Bhature',desc:'Spicy chickpea curry with fried bread.',price:150,category:'Breakfast',img:'https://media.istockphoto.com/id/979914742/photo/chole-bhature-or-chick-pea-curry-and-fried-puri-served-in-terracotta-crockery-over-white.jpg?s=612x612&w=0&k=20&c=OLAw-ZleN1UVaa468OlPSAc6dkz2sjehxWevbvZQNew='},
+      {id:8,name:'Chocolate Brownie',desc:'Warm fudgy brownie with a scoop of ice-cream.',price:110,category:'Dessert',img:'https://media.istockphoto.com/id/1132847748/photo/sizzling-chocolate-brownie-is-a-sweet-dish-made-using-scoop-of-ice-cream-on-top-served-with-a.jpg?s=612x612&w=0&k=20&c=hs0wlXVJe3IA_XfHsViDyT-hlavkLj96o8lfYBrW10o='}
+    ];
+
+    let state = {
+      items: menuData.slice(),
+      activeCategory: 'All',
+      cart: JSON.parse(localStorage.getItem('rm_cart')||'{}'),
+      sort: 'default'
+    };
+
+    function formatPrice(n){ return '₹' + Number(n).toFixed(2); }
+
+    /* categories */
+    function renderCategories(){
+      const cats = ['All', ...new Set(menuData.map(i=>i.category))];
+      const container = document.getElementById('categories');
+      container.innerHTML = '';
+      cats.forEach(c=>{
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (state.activeCategory===c? ' active':'');
+        btn.textContent = c;
+        btn.addEventListener('click',()=>{ state.activeCategory = c; applyFilters(); renderCategories(); });
+        container.appendChild(btn);
+      });
+    }
+
+    /* menu */
+    function renderMenu(items){
+      const el = document.getElementById('menu');
+      el.innerHTML = '';
+      if(!items.length){ el.innerHTML = '<div style="padding:24px;color:var(--muted)">No items match your search.</div>'; return }
+      items.forEach(item=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="meta">
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <div class="price">${formatPrice(item.price)}</div>
+          </div>
+          <div class="actions">
+            <button class="btn add" data-id="${item.id}">Add</button>
+            <button class="btn ghost">${item.category}</button>
+          </div>
+        `;
+        el.appendChild(card);
+      });
+    }
+
+    /* filters */
+    function applyFilters(){
+      const searchVal = document.getElementById('search').value.trim().toLowerCase();
+      let items = menuData.slice();
+      if(state.activeCategory !== 'All') items = items.filter(i=>i.category===state.activeCategory);
+      if(searchVal) items = items.filter(i=> (i.name + ' ' + i.desc).toLowerCase().includes(searchVal));
+      if(state.sort==='asc') items.sort((a,b)=>a.price-b.price);
+      if(state.sort==='desc') items.sort((a,b)=>b.price-a.price);
+      state.items = items;
+      renderMenu(items);
+    }
+
+    /* debounce */
+    function debounce(fn, wait=250){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait) } }
+
+    /* cart */
+    function saveCart(){ localStorage.setItem('rm_cart', JSON.stringify(state.cart)); renderCart(); }
+    function addToCart(id){ if(!state.cart[id]) state.cart[id]={qty:0,item:menuData.find(x=>x.id===id)}; state.cart[id].qty++; saveCart(); }
+    function clearCart(){ state.cart={}; saveCart(); }
+    function renderCart(){
+      const list=document.getElementById('cart-list');
+      const count=Object.values(state.cart).reduce((s,c)=>s+c.qty,0);
+      const total=Object.values(state.cart).reduce((s,c)=>s+c.qty*c.item.price,0);
+      document.getElementById('cart-count').textContent=`${count} item${count!==1?'s':''}`;
+      document.getElementById('cart-total').textContent=formatPrice(total);
+      if(!count){ list.innerHTML='<div style="color:var(--muted)">Your cart is empty.</div>'; return }
+      list.innerHTML='';
+      Object.values(state.cart).forEach(c=>{
+        const row=document.createElement('div');
+        row.className='cart-item';
+        row.innerHTML=`<div style="flex:1">${c.item.name} x ${c.qty}</div><div>${formatPrice(c.qty*c.item.price)}</div>`;
+        list.appendChild(row);
+      });
+    }
+
+    /* events */
+    document.addEventListener('click',e=>{
+      if(e.target.matches('.btn.add')) addToCart(Number(e.target.dataset.id));
+      if(e.target.id==='clear-cart') clearCart();
+      if(e.target.id==='checkout'){
+        const total=document.getElementById('cart-total').textContent;
+        const items=Object.values(state.cart).map(c=>`${c.item.name} x${c.qty}`).join(', ');
+        const message=encodeURIComponent(`Hello Amma's Kitchen! I want to order: ${items}. Total: ${total}`);
+        window.open(`https://wa.me/919876543210?text=${message}`,'_blank');
+      }
+    });
+    document.getElementById('search').addEventListener('input',debounce(()=>{applyFilters();renderCategories();},200));
+    document.getElementById('sort').addEventListener('change',e=>{state.sort=e.target.value;applyFilters();});
+
+    /* init */
+    renderCategories(); applyFilters(); renderCart();
+  </script>
+</body>
+</html>
